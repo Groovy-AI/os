@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phone OS</title>
+
+<style>
+/* ===== RESET ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui; }
+body {
+  background:#111;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ===== PHONE FRAME ===== */
+#phone {
+  width:360px;
+  height:800px;
+  background:#000;
+  border-radius:28px;
+  overflow:hidden;
+  color:white;
+  position:relative;
+}
+
+/* ===== STATUS BAR ===== */
+#status {
+  height:30px;
+  padding:0 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+}
+
+/* ===== LOCK SCREEN ===== */
+#lock {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#000,#222);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+
+#lock h1 {
+  font-size:48px;
+}
+
+#lock p {
+  opacity:.7;
+  margin-top:10px;
+}
+
+/* ===== HOME ===== */
+#home {
+  padding-top:40px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+  text-align:center;
+}
+
+.app {
+  font-size:30px;
+  cursor:pointer;
+}
+
+.app span {
+  display:block;
+  font-size:12px;
+  margin-top:4px;
+}
+
+/* ===== APP WINDOW ===== */
+.window {
+  position:absolute;
+  inset:0;
+  background:#111;
+  padding:15px;
+  display:none;
+  animation:open .25s ease;
+}
+
+@keyframes open {
+  from { transform:scale(.9); opacity:0; }
+  to { transform:scale(1); opacity:1; }
+}
+
+.close {
+  position:absolute;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 20px;
+  border:none;
+  border-radius:20px;
+}
+
+/* ===== CALCULATOR ===== */
+#calc input {
+  width:100%;
+  height:40px;
+  margin-bottom:10px;
+  font-size:20px;
+  text-align:right;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.grid button {
+  height:50px;
+  font-size:18px;
+}
+
+/* ===== DARK MODE ===== */
+.dark {
+  background:#eee !important;
+  color:#000 !important;
+}
+</style>
+</head>
+
+<body>
+
+<div id="phone">
+  <div id="status">
+    <span id="time">00:00</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- LOCK -->
+  <div id="lock">
+    <h1 id="lockTime">00:00</h1>
+    <p>Swipe up to unlock</p>
+  </div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="app" onclick="openApp('settings')">⚙️<span>Settings</span></div>
+    <div class="app" onclick="openApp('calc')">🧮<span>Calc</span></div>
+    <div class="app">📷<span>Camera</span></div>
+    <div class="app">💬<span>Messages</span></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="window" id="settings">
+    <h2>Settings</h2><br>
+    <label>
+      Dark Mode
+      <input type="checkbox" onchange="toggleDark()">
+    </label>
+    <button class="close" onclick="closeApps()">Home</button>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="window" id="calc">
+    <h2>Calculator</h2><br>
+    <input id="display" disabled>
+    <div class="grid">
+      <button onclick="add('7')">7</button>
+      <button onclick="add('8')">8</button>
+      <button onclick="add('9')">9</button>
+      <button onclick="add('/')">÷</button>
+      <button onclick="add('4')">4</button>
+      <button onclick="add('5')">5</button>
+      <button onclick="add('6')">6</button>
+      <button onclick="add('*')">×</button>
+      <button onclick="add('1')">1</button>
+      <button onclick="add('2')">2</button>
+      <button onclick="add('3')">3</button>
+      <button onclick="add('-')">−</button>
+      <button onclick="add('0')">0</button>
+      <button onclick="calc()">=</button>
+      <button onclick="clearCalc()">C</button>
+      <button onclick="add('+')">+</button>
+    </div>
+    <button class="close" onclick="closeApps()">Home</button>
+  </div>
+</div>
+
+<script>
+/* ===== TIME ===== */
+function updateTime(){
+  const d = new Date();
+  const t = d.getHours().toString().padStart(2,'0') + ":" +
+            d.getMinutes().toString().padStart(2,'0');
+  document.getElementById("time").textContent = t;
+  document.getElementById("lockTime").textContent = t;
+}
+setInterval(updateTime,1000);
+updateTime();
+
+/* ===== UNLOCK SWIPE ===== */
+let startY = 0;
+lock.addEventListener("touchstart", e => startY = e.touches[0].clientY);
+lock.addEventListener("touchend", e => {
+  if(startY - e.changedTouches[0].clientY > 80){
+    lock.style.display = "none";
+  }
+});
+
+/* ===== APPS ===== */
+function openApp(id){
+  document.getElementById(id).style.display = "block";
+}
+function closeApps(){
+  document.querySelectorAll(".window").forEach(w => w.style.display="none");
+}
+function toggleDark(){
+  phone.classList.toggle("dark");
+}
+
+/* ===== CALCULATOR ===== */
+let exp="";
+function add(v){
+  exp+=v;
+  display.value=exp;
+}
+function calc(){
+  exp=eval(exp).toString();
+  display.value=exp;
+}
+function clearCalc(){
+  exp="";
+  display.value="";
+}
+</script>
+
+</body>
+</html>
